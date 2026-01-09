@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HWM 101 CBT Mock Exam</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: Arial, sans-serif; background: #f0f2f5; margin:0; padding:0; }
+    .exam-container { max-width: 950px; margin: 20px auto; background: #fff; padding: 25px 30px; border-radius: 10px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+    h2 { text-align: center; color: #333; }
+    #timer { font-size: 20px; font-weight: bold; text-align: center; margin-bottom: 15px; color: green; }
+    .question-container { margin-bottom: 20px; padding: 15px; border-radius: 8px; border: 1px solid #ddd; background: #fafafa; }
+    label { display: block; margin-left: 15px; margin-bottom: 8px; cursor: pointer; }
+    input[type="radio"] { margin-right: 8px; }
+    .nav-panel { margin-bottom: 20px; text-align: center; }
+    .nav-panel button { margin: 3px; width: 35px; height: 35px; border-radius: 50%; border: none; font-weight: bold; cursor: pointer; }
+    .nav-unanswered { background: #dc3545; color: #fff; }
+    .nav-answered { background: #28a745; color: #fff; }
+    .nav-current { border: 2px solid #007bff; }
+    button#prevBtn, button#nextBtn, button#submitBtn { padding: 10px 20px; border-radius: 5px; border: none; font-weight: bold; cursor: pointer; margin:5px; }
+    #prevBtn { background: #6c757d; color:white; }
+    #nextBtn { background: #007bff; color:white; }
+    #submitBtn { background: #28a745; color:white; width: 100%; margin-top: 20px; }
+    #result { margin-top: 20px; text-align:center; font-size: 18px; font-weight:bold; color:#333; }
+    #footer { margin-top: 30px; text-align:center; font-size: 13px; color:#666; }
+    input[name="candidateName"] { padding: 8px; width: 100%; margin-top: 5px; border-radius: 5px; border: 1px solid #ccc; }
+    @media(max-width:600px){
+      .exam-container { padding: 15px 15px; }
+      .nav-panel button { width: 28px; height:28px; font-size:12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="exam-container">
+    <h2>HWM 101: Hydrology & Water Resources Management</h2>
+    <p id="timer">Time Left: 10:00</p>
+
+    <form id="examForm">
+      <div class="question-container">
+        <label>Candidate Name: <input type="text" id="candidateName" required></label>
+      </div>
+
+      <div class="nav-panel" id="navPanel"></div>
+      <div class="question-container" id="questionsContainer"></div>
+
+      <div style="text-align:center;">
+        <button type="button" id="prevBtn">Previous</button>
+        <button type="button" id="nextBtn">Next</button>
+      </div>
+      <button type="submit" id="submitBtn">Submit Exam</button>
+    </form>
+
+    <p id="result"></p>
+    <div id="footer">Built by VICTOR ARTISTIC DESIGN</div>
+  </div>
+
+  <script>
+    let timeLeft = 600;
+    const timerDisplay = document.getElementById("timer");
+    const countdown = setInterval(()=>{
+      let minutes = Math.floor(timeLeft/60);
+      let seconds = timeLeft % 60;
+      timerDisplay.innerText = `Time Left: ${minutes}:${seconds < 10 ? '0':''}${seconds}`;
+      if(timeLeft <= 120) timerDisplay.style.color='red';
+      timeLeft--;
+      if(timeLeft < 0) submitExam();
+    }, 1000);
+
+    const questions = [
+      {question:"Sustainable development means:", options:{A:"Development that benefits only the present generation",B:"Meeting present needs without harming future generations",C:"Economic development only",D:"Avoiding all industrial activities"}, answer:"B"},
+      {question:"The Brundtland Report was published in:", options:{A:"1999",B:"1987",C:"2010",D:"1978"}, answer:"B"},
+      {question:"Which of the following is NOT one of the three pillars of sustainable development?", options:{A:"Environment",B:"Society",C:"Technology",D:"Economy"}, answer:"C"},
+      {question:"Which SDG focuses on Clean Water and Sanitation?", options:{A:"SDG 3",B:"SDG 5",C:"SDG 6",D:"SDG 10"}, answer:"C"},
+      {question:"Waterborne diseases are transmitted mainly through:", options:{A:"Air",B:"Touch",C:"Ingestion of contaminated water",D:"Mosquito bites"}, answer:"C"},
+      {question:"An example of a water-washed disease is:", options:{A:"Trachoma",B:"Cholera",C:"Hepatitis A",D:"Malaria"}, answer:"A"},
+      {question:"Schistosomiasis is an example of:", options:{A:"Water-borne disease",B:"Water-based disease",C:"Water-washed disease",D:"Chemical disease"}, answer:"B"},
+      {question:"Water-related vector diseases include:", options:{A:"Typhoid",B:"Malaria",C:"COVID-19",D:"Hepatitis A"}, answer:"B"},
+      {question:"The organization responsible for WASH in over 190 countries is:", options:{A:"WHO",B:"UNICEF",C:"CDC",D:"UNDP"}, answer:"B"},
+      {question:"CLTS stands for:", options:{A:"Community-Led Total Sanitation",B:"Community Local Training System",C:"Clean Land Total System",D:"Community Light Task Strategy"}, answer:"A"},
+      {question:"Which group is MOST responsible for water collection in rural areas?", options:{A:"Men",B:"Elderly people",C:"Women and girls",D:"Teachers"}, answer:"C"},
+      {question:"Lack of clean water in schools affects girls especially because of:", options:{A:"Traffic",B:"Menstruation",C:"Sports",D:"Nutrition"}, answer:"B"},
+      {question:"A major chemical contaminant in the Flint Water Crisis was:", options:{A:"Mercury",B:"Lead",C:"Arsenic",D:"Nitrate"}, answer:"B"},
+      {question:"Atmospheric Water Generators (AWGs) are used to:", options:{A:"Convert salt water to fresh",B:"Capture water vapour from the air",C:"Purify wastewater",D:"Increase rainfall"}, answer:"B"},
+      {question:"Deforestation and pollution are examples of:", options:{A:"Climate control",B:"Environmental degradation",C:"Economic policies",D:"Gender roles"}, answer:"B"},
+      {question:"Which of the following is NOT a method of accessing groundwater?", options:{A:"Boreholes",B:"Hand-dug wells",C:"Springs",D:"Oceans"}, answer:"D"},
+      {question:"Water scarcity increases the spread of:", options:{A:"Water-washed diseases",B:"Chemical diseases",C:"Airborne diseases",D:"Genetic disorders"}, answer:"A"},
+      {question:"Which vector breeds in stagnant water?", options:{A:"Houseflies",B:"Mosquitoes",C:"Tsetse flies",D:"Bedbugs"}, answer:"B"},
+      {question:"The SDG that addresses Gender Equality is:", options:{A:"SDG 4",B:"SDG 5",C:"SDG 10",D:"SDG 12"}, answer:"B"},
+      {question:"A key preventive measure for waterborne diseases is:", options:{A:"Wearing face masks",B:"Chlorination of drinking water",C:"Avoiding exercise",D:"Using bed nets"}, answer:"B"},
+      {question:"The Bradley Classification includes the following categories EXCEPT:", options:{A:"Water-borne",B:"Water-washed",C:"Water-proof",D:"Water-based"}, answer:"C"},
+      {question:"Water-borne diseases are caused mainly by:", options:{A:"Airborne spores",B:"Ingestion of contaminated drinking water",C:"Vector bites only",D:"Heat exposure"}, answer:"B"},
+      {question:"An example of a water-based disease (pathogen spends part of life cycle in aquatic host) is:", options:{A:"Cholera",B:"Schistosomiasis",C:"Typhoid fever",D:"Influenza"}, answer:"B"},
+      {question:"Water-washed diseases occur primarily when:", options:{A:"People drink too much water",B:"Hygiene is compromised because water is scarce",C:"Vectors breed in water",D:"Industrial chemicals enter water"}, answer:"B"},
+      {question:"A typical water-related vector disease is:", options:{A:"Hepatitis A",B:"Malaria",C:"Arsenicosis",D:"Typhoid"}, answer:"B"},
+      {question:"Sustainable development means:", options:{A:"Developing only for the present generation",B:"Meeting present needs without harming future generations",C:"Focusing only on the environment",D:"Producing more goods for economic growth"}, answer:"B"},
+      {question:"Sustainable development became globally accepted through:", options:{A:"WHO Report",B:"African Union Agenda",C:"1987 Brundtland Report",D:"Paris Agreement"}, answer:"C"},
+      {question:"The three pillars of sustainable development are:", options:{A:"Politics, culture, and health",B:"Water, environment, and technology",C:"Environment, society, and economy",D:"Gender, climate, and health"}, answer:"C"},
+      {question:"The SDGs were introduced in what year?", options:{A:"2005",B:"2015",C:"1990",D:"2020"}, answer:"B"},
+      {question:"Waterborne diseases mostly arise from:", options:{A:"Climate action",B:"Clean water",C:"Contaminated water",D:"Technology"}, answer:"C"},
+      {question:"Gender equity in water governance means:", options:{A:"Treating everyone exactly the same",B:"Fair distribution of opportunities while accounting for historical disadvantages",C:"Giving men priority in decision-making",D:"Ignoring social differences"}, answer:"B"},
+      {question:"Which stage on the Gender Equality Spectrum actively changes unequal gender norms and power relations?", options:{A:"Gender-unequal",B:"Gender-blind",C:"Gender-sensitive",D:"Gender-transformative"}, answer:"D"},
+      {question:"One of the Dublin Principles states that:", options:{A:"Water should be free for all commercial uses",B:"Water development should be participatory and involve users, planners and policy-makers",C:"Water is infinite and needs no management",D:"Water governance should exclude communities"}, answer:"B"},
+      {question:"Gender-disaggregated data is important because it:", options:{A:"Reduces paperwork",B:"Helps understand differences in access and responsibility for water between sexes",C:"Is only used for statistics courses",D:"Replaces community consultations"}, answer:"B"},
+      {question:"Which country example in the lesson required at least one-third female beneficiaries in public works that benefit water security?", options:{A:"Bangladesh",B:"Kenya",C:"India (MGNREGA)",D:"Peru"}, answer:"C"}
+    ];
+
+    let currentQuestion = 0;
+    const container = document.getElementById("questionsContainer");
+    const navPanel = document.getElementById("navPanel");
+
+    // Initialize navigation panel
+    questions.forEach((q,i)=>{
+      const btn = document.createElement("button");
+      btn.innerText = i+1;
+      btn.classList.add("nav-unanswered");
+      btn.id = `nav${i}`;
+      btn.addEventListener("click", ()=>{ currentQuestion=i; showQuestion(currentQuestion); });
+      navPanel.appendChild(btn);
+    });
+
+    function showQuestion(index){
+      const q = questions[index];
+      container.innerHTML = `<p>${index+1}. ${q.question}</p>`;
+      for(let key in q.options){
+        const label = document.createElement("label");
+        label.innerHTML = `<input type="radio" name="q${index}" value="${key}"> ${key}. ${q.options[key]}`;
+        container.appendChild(label);
+      }
+
+      // Restore previously selected answer
+      const selected = document.querySelector(`input[name="q${index}"]:checked`);
+      if(!selected && q.selected) document.querySelector(`input[name="q${index}"][value="${q.selected}"]`)?.setAttribute('checked','checked');
+
+      updateNavButtons();
+    }
+
+    function updateNavButtons(){
+      // mark answered
+      questions.forEach((q,i)=>{
+        const btn = document.getElementById(`nav${i}`);
+        const checked = document.querySelector(`input[name="q${i}"]:checked`);
+        if(checked) btn.classList.replace("nav-unanswered","nav-answered");
+        else btn.classList.replace("nav-answered","nav-unanswered");
+      });
+    }
+
+    showQuestion(currentQuestion);
+
+    document.getElementById("nextBtn").addEventListener("click", ()=>{
+      saveAnswer();
+      if(currentQuestion<questions.length-1) currentQuestion++;
+      showQuestion(currentQuestion);
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", ()=>{
+      saveAnswer();
+      if(currentQuestion>0) currentQuestion--;
+      showQuestion(currentQuestion);
+    });
+
+    function saveAnswer(){
+      const checked = document.querySelector(`input[name="q${currentQuestion}"]:checked`);
+      if(checked) questions[currentQuestion].selected = checked.value;
+      updateNavButtons();
+    }
+
+    // Submit
+    const examForm = document.getElementById("examForm");
+    const result = document.getElementById("result");
+
+    function submitExam(){
+      saveAnswer();
+      clearInterval(countdown);
+      const name = document.getElementById("candidateName").value || "Candidate";
+      let score=0;
+      questions.forEach(q=>{ if(q.selected === q.answer) score++; });
+      examForm.style.display="none";
+      result.innerHTML = `Exam submitted by <strong>${name}</strong><br>Score: ${score}/35 (${Math.round(score/35*100)}%)`;
+    }
+
+    examForm.addEventListener("submit", e=>{
+      e.preventDefault();
+      submitExam();
+    });
+  </script>
+</body>
+  </html>
